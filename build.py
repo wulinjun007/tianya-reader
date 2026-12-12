@@ -75,9 +75,10 @@ for idx,s in enumerate(stories):
     id=s['id']; r=A[id]; w=W[id]; nxt=stories[(idx+1)%len(stories)]
     body=''.join(f'<h2>{e(t[2:])}</h2>' if t.startswith('# ') else f'<p>{e(t)}</p>' for t in s['body'])
     alt=next((i['url'] for i in library if i['name'].find(dict(house='【楼主版】2010',dapeng='大鹏金翅明王合集',career='社会不教',debate='周公子',narrator='我只是',phone='他手机',room='客房——',history='英雄末路',plant='灵宠',moon='小月月').get(id,'XXXX'))!=-1),None)
+    headline = e(s['title']).replace('，','，<span class="clause">',1) + ('</span>' if '，' in s['title'] else '')
     page(id,s['title'],f'''<article class="reading narrow"><div class="readingtop"><a class="textlink" href="index.html#stories">{ic('prev')} 经典导读</a><div>{save(id)}<button class="round" id="share" aria-label="复制文章链接">{ic("share")}</button></div></div>
     <div class="meta"><b>{s['group']}</b><span>约 {s['mins']} 分钟</span></div>
-    <h1>{s["title"]}</h1><p class="lead">{s["lead"]}</p>
+    <h1>{headline}</h1><p class="lead">{s["lead"]}</p>
     <div class="source"><div>{picture(s["photo"])}</div><div><small>本篇选读 · {e(r['by'])}</small><h3>《{e(r["title"])}》</h3><p>{e(r["locator"])}</p>
     <div class="sourceLinks">{ext(r['url'],'打开存档'+('（RAR）' if '.rar' in r['url'] else ''))}{ext(alt,'另一个文字版') if alt else ''}</div></div></div>
     <details class="version"><summary>版本与定位说明</summary><p>{e(r['note'])} 这是第三方整理本，未核定全部楼层。下文是本站导读，练习场景为举例。</p></details>

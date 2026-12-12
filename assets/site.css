@@ -187,3 +187,4 @@ body[data-page="saved"] .sectiontop{margin-top:44px}
   body[data-page="index"] .cards:has(> :nth-child(13):not([hidden])):not(:has(> [hidden])) .card:last-child .lake{aspect-ratio:3}
   body[data-page="index"] .cards:has(> :nth-child(13):not([hidden])):not(:has(> [hidden])) .card:last-child .bookmark{background:var(--paper)}
 }
+.reading h1 .clause{display:inline-block;max-width:100%;vertical-align:baseline}
