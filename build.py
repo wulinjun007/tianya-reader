@@ -17,7 +17,7 @@ for raw in Path('data/readings.txt').read_text().strip().split('@')[1:]:
         body=body,question=q[2:],answer=ans[2:],models=[int(n) for n in nums.split(',')],ref=A[id],world=W[id],mins=max(3,math.ceil(len(raw+str(W[id]))/380))))
 assert len(stories)==len(A)==len(W)==13 and len(library)==161 and len(plan)==21 and [m['n'] for m in models]==list(range(1,101))
 S=keyed(stories)
-files=[('index','经典导读'),('world','全球对读'),('models','思维模型'),('plan','学习计划'),('library','资料库')]
+files=[('index','经典导读'),('check','查证练习'),('world','全球对读'),('models','思维模型'),('plan','学习计划'),('library','资料库'),('lab','AI 工作流')]
 icons={
 'search':'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16.5 16.5 5 5"/>',
 'save':'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.65L5 21V4a1 1 0 0 1 1-1Z"/>',
@@ -42,7 +42,7 @@ def page(name,title,content,section='',desc='在这里读天涯经典长帖，�
 <meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="https://wulinjun007.github.io/tianya-reader/assets/lake.webp">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/lessons.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script>{'<script defer src="assets/lessons.js"></script>' if name in ('lab','check') else ''}</head>
 <body data-page="{name}"><a class="skip" href="#main">跳到正文</a>
 <header class="bar"><div class="wrap top"><a class="brand" href="index.html"><img src="assets/mark.svg" width="31" height="31" alt="">天涯拾遗</a>
 <nav id="nav" aria-label="主导航">{nav}</nav>
@@ -68,7 +68,7 @@ def world_detail(w):
     <p>{e(w["description"])}</p><p><b>对照着读</b>　{e(w["compare"])}</p><p><b>适用边界</b>　{e(w["limit"])}</p>{ext(w["url"],'查看原始资料'+('（PDF）' if w['url'].endswith('.pdf') else ''))}</div>'''
 hero=f'''<section class="hero"><div><h1>重读天涯</h1><p>从 13 篇经典长帖出发，读懂观点背后的思路。</p>
 <div class="cta"><a class="primary" id="start" href="house.html">开始阅读 {ic("arrow")}</a><a href="plan.html" class="textlink">21 天学习计划 {ic("next")}</a></div></div></section>'''
-page('index','重读天涯',hero+f'''<div class="wrap home" id="stories"><div class="sectiontop"><h2>经典导读</h2>{filters(s["group"] for s in stories)}</div>
+page('index','重读天涯',hero+f'''<div class="wrap home" id="stories"><a class="featurelink" href="check.html"><svg viewBox="0 0 78 36" aria-hidden="true"><path d="M30 27H14l-8 6 1-9C-6 5 8 1 19 1h11c18 0 19 26 0 26" fill="#d7e9ff"/><path d="M46 30h13l8 5-1-8c11-18-3-22-13-22h-8c-18 0-18 25 1 25" fill="#1d69b4"/><path d="M43 15h14m-14 5h9" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg><em>查证练习</em><strong>“北上广五年不跌”，真是楼主说的吗？</strong><span class="textlink">回到原文找答案　›</span></a><div class="sectiontop"><h2>经典导读</h2>{filters(s["group"] for s in stories)}</div>
 <div class="cards">{''.join(map(card,stories))}</div>
 <div class="endlink"><h2>想找更多长帖？</h2><a class="textlink" href="library.html">浏览 161 条存档目录 {ic("next")}</a></div></div>''')
 for idx,s in enumerate(stories):
@@ -83,6 +83,7 @@ for idx,s in enumerate(stories):
     <div class="sourceLinks">{ext(r['url'],'打开存档'+('（RAR）' if '.rar' in r['url'] else ''))}{ext(alt,'另一个文字版') if alt else ''}</div></div></div>
     <details class="version"><summary>版本与定位说明</summary><p>{e(r['note'])} 这是第三方整理本，未核定全部楼层。下文是本站导读，练习场景为举例。</p></details>
     <div class="prose">{body}<h2 id="world">全球对读</h2>{world_detail(w)}
+{'<a class="textlink" href="check.html">回到楼层核对两条预测 ›</a>' if id=='house' else ''}
     <h2 id="practice">试着写一写</h2><p>{s["question"]}</p>
     <details class="answer"><summary>看一种写法</summary><p>{s["answer"]}</p></details>
     {notes(id,'我的读书笔记')}</div><div class="related"><strong>相关思维模型</strong><div>{''.join(map(model,s["models"]))}</div></div>
@@ -160,4 +161,19 @@ for d in plan:entry('学习计划',f'第 {d["day"]} 天 · '+d['title'],'plan.ht
 for i,x in enumerate(library):entry('存档目录',x['name'],'library.html#l'+str(i),x['group'])
 for u,a,v in projects:entry('GitHub 项目',u,'library.html#projects',a+v)
 entry('资料说明','查找旧帖、截图 OCR 与思维模型','library.html#about','天涯社区 1999 网页时光机 黑色生命力 圈层')
+from editorial.lab import lab_page
+from editorial.lesson import lesson_page
+from editorial.results import trial_log
+flows=read('workflows')
+lenses=Path('data/audit.tsv').read_text().splitlines()
+assert len(lenses)==20 and len(set(p['repo'] for p in flows))==20
+page('check','查证练习',lesson_page(A,library,S,ext),desc='用三个问题核对论坛发言人、引文和时间窗口。')
+page('lab','AI 工作流图鉴',lab_page(flows,ext).replace('<div id="runreport"></div>',trial_log()),desc='用两条虚构预测比较 20 个工作流项目，演示任务交接和恢复。')
+entry('查证练习','北上广至少五年不跌，是谁的判断？','check.html#test1','房价 kkndme sunxishila 查证 署名 转述 五万 预测')
+entry('AI 工作流','模型超时和人工退回','lab.html#player','智能体 路由 故障 演示 重试')
+entry('AI 工作流','同题试跑记录','lab.html#runreport','本地模型 远端 审查 复核 断点 试跑 Ollama')
+for n,row in enumerate(lenses,1):
+    title,ask,example,_=row.split(chr(9))
+    entry('查证练习',title+' · '+ask,'check.html#lens'+str(n),example)
+for n,p in enumerate(flows,1):entry('AI 工作流',p['name'],'lab.html#flow'+str(n),p['repo']+' '+p['borrow'])
 Path('assets/search-index.js').write_text('const indexData='+json.dumps(entries,ensure_ascii=False)+';\n')

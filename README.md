@@ -4,6 +4,8 @@
 
 这是一座中文阅读站，面向想学习长帖写作、证据判断与社会观察的读者。可从《寒门再难出贵子》开始，先读三页存档，再看看改变问题的一个细节。每篇导读都配有一份相关国际资料、一个练习和一种写法。
 
+[查证练习](https://wulinjun007.github.io/tianya-reader/check.html) 将两个整理本中的署名、楼层和时间放在一起，答完三题后可以用 20 个问题复查。另有 [AI 工作流图鉴](https://wulinjun007.github.io/tianya-reader/lab.html)，包含 20 个项目的选择依据、三条交互路径、同题记录和可复制的试跑指令。页面演示不会发送材料或调用模型。官方示意图只在点击后向对应的第三方站点请求，外站可能记录该次访问。
+
 ## 材料和范围
 
 - 13 篇本站撰写的导读。存档定位依据 1 份文字整理版、10 份 PDF 和 2 份压缩包内文，已核对开篇。第三方整理本不保证包含原论坛全部回帖，也不能证明叙述属实。
@@ -24,7 +26,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## 编辑与发布
 
-用 Python 3.10 或以上运行 `python3 build.py`，即可从 `data/` 和模板重建 19 个页面及 `assets/search-index.js`，无需安装依赖。修改模板或资料后，需将生成的文件一同提交。GitHub Pages 从 main 分支根目录发布。
+用 Python 3.10 或以上运行 `python3 build.py`，即可从 `data/` 和模板重建 21 个页面及 `assets/search-index.js`，无需安装依赖。修改模板或资料后，需将生成的文件一同提交。GitHub Pages 从 main 分支根目录发布。
 
 | 路径 | 内容 |
 | --- | --- |
@@ -35,3 +37,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | data/plan.json | 21 天练习与阅读目标 |
 | data/library.json | 扩展目录和文件版本标识 |
 | assets/site.css、assets/site.js | 响应式布局、浏览器搜索及本地学习记录 |
+| data/audit.tsv、data/input.json | 20 条复查问题与四行虚构测试材料 |
+| data/workflows.json | 项目源码版本、核验依据、编辑评分与试跑建议 |
+| editorial/、assets/lessons.* | 扩展课程、同题记录与交互演示 |

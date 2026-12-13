@@ -1,0 +1,1638 @@
+[
+ {
+  "repo": "deepset-ai/haystack",
+  "sha": "ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72",
+  "name": "Haystack",
+  "stars": 27215,
+  "license": "Apache-2.0",
+  "client": "在本机 Python 启动 Pipeline。需要逐次确认工具调用时，用 Agent 的 RichConsoleUI 或 SimpleConsoleUI。",
+  "inference": "OllamaChatGenerator 指向本机 Ollama。复核可以单独配置 OpenAIResponsesChatGenerator，需自行限制外发字段。",
+  "handoff": "组件按命名端口传值。需要两个角色时，把校对 Agent 封成 AgentTool 供主 Agent 调用。传递文档不会自动生成第二个角色。",
+  "storage": "DocumentSplitter 可按行拆分并保留 source_id，另把原行号 n 写进 meta。原件与最终 JSON 由应用管理，可用 snapshot_callback 保存快照，Langfuse 追踪另配。",
+  "recovery": "在复核前设 Breakpoint。异常时读取 e.pipeline_snapshot，恢复时传 pipeline_snapshot。已完成的外部写入仍需用任务号去重。",
+  "model": "两个生成器可按步骤固定。按内容选路需显式路由，AgentTool 的委派也不会自动比较模型质量。",
+  "borrow": "保留 source_id 和原行号，退回时只重跑错误行的判断。人审拦截导出工具，断点负责故障恢复。",
+  "nodes": [
+   "按行取原文",
+   "抽取预测",
+   "核对发言人",
+   "批准导出"
+  ],
+  "cmd": "用 Haystack 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。用 DocumentSplitter 按行处理并保留原 n，JSON Schema 校验两条候选。在复核组件设置 Breakpoint，保存快照后以 Pipeline.run(data={}, pipeline_snapshot=snapshot) 恢复，批准后写出结果，检查抽取组件只运行一次。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "DocumentSplitter · 按行拆分与来源",
+    "url": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/docs/pipeline-components/preprocessors/documentsplitter.mdx"
+   },
+   {
+    "label": "JsonSchemaValidator · 校验输出",
+    "url": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/docs/pipeline-components/validators/jsonschemavalidator.mdx"
+   },
+   {
+    "label": "Pipeline Breakpoints · 快照恢复",
+    "url": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/docs/concepts/pipelines/pipeline-breakpoints.mdx"
+   },
+   {
+    "label": "ConfirmationHook · 人工确认",
+    "url": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/docs/pipeline-components/agents-1/human-in-the-loop.mdx"
+   },
+   {
+    "label": "AgentTool · 多代理委派",
+    "url": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/docs/concepts/agents/multi-agent-systems.mdx"
+   },
+   {
+    "label": "OllamaChatGenerator · 本地模型",
+    "url": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/docs/pipeline-components/generators/ollamachatgenerator.mdx"
+   },
+   {
+    "label": "Langfuse · 追踪接入",
+    "url": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/docs/development/tracing/langfuse.mdx"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/deepset-ai/haystack/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/static/img/11cec4f-langfuse-generation-span.png",
+  "screenSource": "官方文档配图，接入 Langfuse 后查看 Trace 中的 Generation Span。代码快照 ec258fcb，图中运行版本未标明。",
+  "screenPage": "https://github.com/deepset-ai/haystack/blob/ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72/docs-website/static/img/11cec4f-langfuse-generation-span.png",
+  "scores": [
+   36,
+   30,
+   20,
+   10
+  ],
+  "scoreParts": [
+   [
+    10,
+    10,
+    8,
+    8
+   ],
+   [
+    10,
+    10,
+    10
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-11T15:25:35Z",
+  "status": "实测通过"
+ },
+ {
+  "repo": "langflow-ai/langflow",
+  "sha": "cd11f71272941a78ba40f7139026988d90a47eaf",
+  "name": "Langflow",
+  "stars": 157246,
+  "license": "MIT",
+  "client": "本机运行 Langflow 服务，在浏览器的画布搭图，进入 Playground 查看待审内容。",
+  "inference": "Language Model 可接远程 OpenAI。自托管时安装官方 lfx-ollama 组件并指向本地 Ollama，地址按服务端网络填写。",
+  "handoff": "Structured Output 把候选交给 Human Input。若另设校对角色，可把第二个 Agent 作为工具授权给主 Agent，按需确认调用。普通连线只传数据。",
+  "storage": "Read File 读取样本，保留原有 n 供核对。Write File 可写 JSON 到 Langflow 或服务端指定目录。Flow Activity 从数据库读取 trace 和 span。",
+  "recovery": "运行中的应用按作业保存图检查点，人工选择后从对应出口续跑，已完成步骤不重做。Fallback 针对等待人工的时限，模型请求中断需另测。",
+  "model": "手选每个组件的模型。主 Agent 调用工具由模型决定，不能据此推断系统会按成本切换模型。",
+  "borrow": "让人审动作成为两条独立连线。用同一 run 的跟踪记录检查退回后提取节点是否只执行一次。",
+  "nodes": [
+   "读取原行",
+   "提取七字段",
+   "流程暂停待审",
+   "批准写入或退回"
+  ],
+  "cmd": "用 Langflow 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。用 Read File 载入样本，在 Structured Output 的 Output Schema 定义七字段，保留 n。把草稿送入 Human Input，设置 Approve 写出 JSON、Reject 只保留草稿。在 Playground 分两次验证退回与批准，用 Flow Activity 核对每次只提取一次。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Human-in-the-Loop · 分支与续跑",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/docs/Flows/human-in-the-loop.mdx"
+   },
+   {
+    "label": "Human Input · 审批按钮及超时",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/docs/Components/human-input.mdx"
+   },
+   {
+    "label": "JobScopedCheckpointStore · 作业检查点",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/src/backend/base/langflow/services/checkpoint/store.py"
+   },
+   {
+    "label": "Traces · 查看节点记录",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/docs/Develop/traces.mdx"
+   },
+   {
+    "label": "Structured Output · 字段定义",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/docs/Components/structured-output.mdx"
+   },
+   {
+    "label": "Write File · 产物存储",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/docs/Components/write-file.mdx"
+   },
+   {
+    "label": "Read File · 原件解析",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/docs/Components/read-file.mdx"
+   },
+   {
+    "label": "Agent tools · 工具授权",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/docs/Agents/agents-tools.mdx"
+   },
+   {
+    "label": "Ollama 集成包",
+    "url": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/src/bundles/ollama/README.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/langflow-ai/langflow/cd11f71272941a78ba40f7139026988d90a47eaf/docs/static/img/quickstart-simple-agent-playground.png",
+  "screenSource": "文档图，打开简单 Agent 示例的 Playground，展开模型调用查看输入输出。出处快照 cd11f712，图中运行版本未标明。",
+  "screenPage": "https://github.com/langflow-ai/langflow/blob/cd11f71272941a78ba40f7139026988d90a47eaf/docs/static/img/quickstart-simple-agent-playground.png",
+  "scores": [
+   35,
+   28,
+   20,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    10
+   ],
+   [
+    8,
+    10,
+    10
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-11T18:55:14Z",
+  "status": "实测受限"
+ },
+ {
+  "repo": "n8n-io/n8n",
+  "sha": "62f9362faa80d5e1bc160641f6c78eebc75050ef",
+  "name": "n8n",
+  "stars": 214005,
+  "license": "Sustainable Use License，另有企业许可",
+  "client": "在本机运行 n8n 服务，用浏览器的 Workflow Editor 编排。在 Executions 查找某次执行。",
+  "inference": "Ollama Chat Model 连接本机或局域网推理服务，OpenAI Chat Model 用凭证连接远程 API。容器内地址要能到达宿主机。",
+  "handoff": "主 AI Agent 可以把校对工作委派给 AI Agent Tool。Structured Output Parser 控制返回字段。Wait 后加 If 核实人工结论，避免回调一到就写出。",
+  "storage": "原件留在输入目录。自托管可把 JSON 转为文件写入挂载目录。执行状态和数据按实例的数据库及保留配置记录，定期清理会影响追溯。",
+  "recovery": "Wait 的 On Webhook Call 在挂起时保存执行数据，以该次运行的私有恢复地址继续。它解决已知等待点，外部模型超时后的重试仍需防止重复写入。",
+  "model": "Model Selector 按配置的 Rules 自动选择模型。AI Agent Tool 是独立的委派机制，选择模型本身不产生第二个角色。",
+  "borrow": "把 case_id 和 source_id 组成去重键。审批回调重发时先检查已交付记录，避免出现两份正式卡片。",
+  "nodes": [
+   "载入 JSON",
+   "提取与工具复核",
+   "Wait 等审核",
+   "If 决定是否写盘"
+  ],
+  "cmd": "用 n8n 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。用 Manual Trigger 和 Edit Fields 传入样本，给 AI Agent 接 Structured Output Parser 与校对用 AI Agent Tool，再接 Wait 的 On Webhook Call。通过本次私有恢复地址送入 approved 布尔值，If 仅在 true 时写出 JSON。比较 Executions 中退回与通过两次的写入数，应为零和一。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Wait · 等待和恢复入口",
+    "url": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/packages/nodes-base/nodes/Wait/Wait.node.ts"
+   },
+   {
+    "label": "Wait 官方说明 · 数据库卸载及恢复",
+    "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.wait/"
+   },
+   {
+    "label": "AI Agent Tool · 子任务委派",
+    "url": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/packages/@n8n/nodes-langchain/nodes/agents/Agent/AgentTool.node.ts"
+   },
+   {
+    "label": "Model Selector · 规则选模",
+    "url": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/packages/@n8n/nodes-langchain/nodes/ModelSelector/ModelSelector.node.ts"
+   },
+   {
+    "label": "Ollama Chat Model · 本地端",
+    "url": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/packages/@n8n/nodes-langchain/nodes/llms/LMChatOllama/LmChatOllama.node.ts"
+   },
+   {
+    "label": "Structured Output Parser · 解析器",
+    "url": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/packages/@n8n/nodes-langchain/nodes/output_parser/OutputParserStructured/OutputParserStructured.node.ts"
+   },
+   {
+    "label": "ExecutionEntity · 执行状态",
+    "url": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/packages/@n8n/db/src/entities/execution-entity.ts"
+   },
+   {
+    "label": "仓库许可",
+    "url": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/LICENSE.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/n8n-io/n8n/62f9362faa80d5e1bc160641f6c78eebc75050ef/assets/n8n-screenshot-readme.png",
+  "screenSource": "README 编辑器截图，查看工作流分支及模型工具连接。出处快照 62f9362f，图中运行版本未标明。",
+  "screenPage": "https://github.com/n8n-io/n8n/blob/62f9362faa80d5e1bc160641f6c78eebc75050ef/assets/n8n-screenshot-readme.png",
+  "scores": [
+   35,
+   30,
+   20,
+   7
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    10
+   ],
+   [
+    10,
+    10,
+    10
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "committed": "2026-12-13T02:35:50Z",
+  "status": "实测受限"
+ },
+ {
+  "repo": "simstudioai/sim",
+  "sha": "e5d924cfa697a32cdd27ab006b1923877afa5528",
+  "name": "Sim",
+  "stars": 30312,
+  "license": "Apache-2.0（另核企业目录许可）",
+  "client": "用浏览器连接自托管 Sim，进入 Workflow 画布。审批人通过本次运行专属的表单链接处理。",
+  "inference": "自托管可叠加官方 docker-compose.ollama.yml，应用通过 ollama:11434 访问本地推理服务。远程步骤在 Agent 的 Model 和 API Key 中配置。",
+  "handoff": "将提取 Agent 的结构化字段用引用交给复核块，或允许 Agent 调用另一个工作流。多个固定的 Agent 块只代表预设步骤，分派权限取决于工具配置。",
+  "storage": "Start 接收样本内容，原文件单独留在本机。执行日志与 paused_executions 保存运行信息和暂停快照。批准结果另接输出或文件写入端。",
+  "recovery": "Human 持续等待提交或取消。恢复时校验 workflow 与 execution 是否匹配快照。提交后仍需 Condition 判断决策，模型超时没有这项保障。",
+  "model": "自托管按块选模型。Sim Cloud 的 Auto 可按任务和附件选模型，失败时可回退。此能力不可直接套用到本地部署。",
+  "borrow": "把“已回复”和“已批准”分开存。即使审核人提交退回意见，最终写入分支也不会触发。",
+  "nodes": [
+   "Start 输入",
+   "Agent 产出草稿",
+   "Human 提交意见",
+   "Condition 检查批准"
+  ],
+  "cmd": "用 Sim 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。把样本 JSON 放入 Start 的 input，让 Agent 读取 <start.input> 并按七字段输出。将 Human 命名为 Approval，Resume Form 加布尔字段 approved。用 Condition 判断 <approval.approved> === true，仅通过才导出 JSON。分别提交 false 和 true，确认退回未生成正式文件。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Agent · 结构化字段、Auto 和工具",
+    "url": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/apps/docs/content/docs/workflows/blocks/agent.mdx"
+   },
+   {
+    "label": "Human in the loop · 审批条件",
+    "url": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/apps/docs/content/docs/workflows/blocks/human-in-the-loop.mdx"
+   },
+   {
+    "label": "Ollama · 官方本地部署配置",
+    "url": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/docker-compose.ollama.yml"
+   },
+   {
+    "label": "resume-execution · 恢复快照校验",
+    "url": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/apps/sim/lib/workflows/executor/resume-execution.ts"
+   },
+   {
+    "label": "数据库结构 · paused_executions",
+    "url": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/packages/db/schema.ts"
+   },
+   {
+    "label": "CLI logs · 运行检索",
+    "url": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/apps/docs/content/docs/cli/logs.mdx"
+   },
+   {
+    "label": "主仓库许可",
+    "url": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/LICENSE"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/simstudioai/sim/e5d924cfa697a32cdd27ab006b1923877afa5528/apps/sim/public/static/readme-platform.png",
+  "screenSource": "README 平台图，左侧对话，右侧工作流画布及 Logs 区域。出处快照 e5d924cf，图中运行版本未标明。",
+  "screenPage": "https://github.com/simstudioai/sim/blob/e5d924cfa697a32cdd27ab006b1923877afa5528/apps/sim/public/static/readme-platform.png",
+  "scores": [
+   33,
+   28,
+   20,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    8
+   ],
+   [
+    8,
+    10,
+    10
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-10T05:58:19Z",
+  "status": "实测受限"
+ },
+ {
+  "repo": "crewAIInc/crewAI",
+  "sha": "a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150",
+  "name": "CrewAI",
+  "stars": 61814,
+  "license": "MIT",
+  "client": "本机用 Python 或 crewai run 启动 Crew 和 Flow，检查点可在终端界面逐次查看。",
+  "inference": "为抽取和复核 Agent 分别指定 Ollama 或云端 LLM。若用模型把人审文本分类为不同路由，还会额外产生一次推理。",
+  "handoff": "Task.context 引用上游产出，Flow 用 @listen 接收事件。@human_feedback 可把意见分成批准或修改两路，触发修订任务。",
+  "storage": "原文由调用方保管。Task 可声明 output_json、output_file，检查点可选 JsonProvider 或 SqliteProvider。Tracing 需另行启用。",
+  "recovery": "以 kickoff(from_checkpoint=...) 加载已保存的 Crew，跳过已完成任务。检查点保存失败可能只写日志，恢复前应检查文件并重新装配运行所需回调。",
+  "model": "固定角色分工、管理者委派和人审意见分类是三件事。模型通常由各角色设定，动态选模要另写规则。",
+  "borrow": "让复核者只提交有异议的原文行、原因和修改意见。交付任务只读取批准版本，避免草稿覆盖成稿。",
+  "nodes": [
+   "分配抽取任务",
+   "交给独立审校",
+   "人工退回修改",
+   "写入审批版本"
+  ],
+  "cmd": "用 CrewAI 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。用两个 Task 分别抽取和核对，以 context 交接，启用 CheckpointConfig。在 Flow 里用 @human_feedback 退回一次，按原检查点继续，验收上游已完成任务未重复运行，最终只在批准分支通过 output_file 写出。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Tasks · context、JSON 与文件输出",
+    "url": "https://github.com/crewAIInc/crewAI/blob/a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150/docs/edge/en/concepts/tasks.mdx"
+   },
+   {
+    "label": "Human Feedback in Flows · 退回路径",
+    "url": "https://github.com/crewAIInc/crewAI/blob/a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150/docs/edge/en/learn/human-feedback-in-flows.mdx"
+   },
+   {
+    "label": "Checkpointing · 持久化与限制",
+    "url": "https://github.com/crewAIInc/crewAI/blob/a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150/docs/edge/en/concepts/checkpointing.mdx"
+   },
+   {
+    "label": "LLMs · 本地及远程供应商",
+    "url": "https://github.com/crewAIInc/crewAI/blob/a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150/docs/edge/en/concepts/llms.mdx"
+   },
+   {
+    "label": "Tracing · 运行追踪",
+    "url": "https://github.com/crewAIInc/crewAI/blob/a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150/docs/edge/en/observability/tracing.mdx"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/crewAIInc/crewAI/a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150/docs/images/checkpoint-tui-tree.png",
+  "screenSource": "官方文档配图，进入 Checkpoints 终端界面查看检查点树。代码快照 a3bed5ba，图中运行版本未标明。",
+  "screenPage": "https://github.com/crewAIInc/crewAI/blob/a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150/docs/images/checkpoint-tui-tree.png",
+  "scores": [
+   35,
+   28,
+   16,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    10
+   ],
+   [
+    10,
+    10,
+    8
+   ],
+   [
+    8,
+    8
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-12T07:39:14Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "langchain-ai/langgraph",
+  "sha": "288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db",
+  "name": "LangGraph",
+  "stars": 46259,
+  "license": "MIT",
+  "client": "在本机 Python 中定义 StateGraph 并 compile。需要看图时可选 Studio，命令行运行无需图形界面。",
+  "inference": "节点是自定义函数，可分别调用本机 Ollama 和远程 API。模型服务、密钥、超时与外发范围均由接入方配置。",
+  "handoff": "各节点读取共享状态并返回局部更新。Command(goto=...) 可把争议行交给另一节点，对方是否为独立智能体取决于实现。",
+  "storage": "建议只在状态中保存来源编号、原行号、候选与审批结果。SqliteSaver 写入指定数据库。原件和最终文件需单独保留，外部追踪可选。",
+  "recovery": "interrupt 暂停后以相同 thread_id 和 Command(resume=...) 恢复。中断节点会从头执行，发起模型调用和写文件应移到中断点之外。",
+  "model": "按节点指定模型，条件边决定去向。只有显式写出选模条件才会自动切换，图中多个节点不必都是智能体。",
+  "borrow": "把抽取、复核和发布拆成不同节点。人审仅返回批准或受影响的行号，重跑前先查已有候选。",
+  "nodes": [
+   "读入带行号原文",
+   "保存候选",
+   "暂停待核对",
+   "按决定写出"
+  ],
+  "cmd": "用 LangGraph 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。用 StateGraph 分出抽取、人审、保存三个节点，SqliteSaver 存 audit.db。调用 interrupt 后重启进程，用原 thread_id 和 Command(resume=True) 继续，核验抽取只执行一次且批准前无输出文件。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "StateGraph · 状态、节点与条件边",
+    "url": "https://github.com/langchain-ai/langgraph/blob/288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db/libs/langgraph/langgraph/graph/state.py"
+   },
+   {
+    "label": "interrupt 与 Command · 从暂停点继续",
+    "url": "https://github.com/langchain-ai/langgraph/blob/288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db/libs/langgraph/langgraph/types.py"
+   },
+   {
+    "label": "SqliteSaver · 本地检查点",
+    "url": "https://github.com/langchain-ai/langgraph/blob/288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db/libs/checkpoint-sqlite/README.md"
+   },
+   {
+    "label": "Tracing interop · 追踪互操作测试",
+    "url": "https://github.com/langchain-ai/langgraph/blob/288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db/libs/langgraph/tests/test_tracing_interops.py"
+   },
+   {
+    "label": "LangGraph · 官方入口与模型接入",
+    "url": "https://github.com/langchain-ai/langgraph/blob/288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db/README.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/langchain-ai/langgraph/288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db/libs/cli/js-examples/static/studio.png",
+  "screenSource": "上游仓库的 CLI JavaScript 示例，入口为 Studio 图视图，非本次 Python 运行截图。代码快照 288f4046，图中运行版本未标明。",
+  "screenPage": "https://github.com/langchain-ai/langgraph/blob/288f4046d72b2af31b1c5a9b3b8f5ce6a97ed0db/libs/cli/js-examples/static/studio.png",
+  "scores": [
+   33,
+   26,
+   20,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    8
+   ],
+   [
+    8,
+    8,
+    10
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-12T00:25:18Z",
+  "status": "实测通过"
+ },
+ {
+  "repo": "FlowiseAI/Flowise",
+  "sha": "9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb",
+  "name": "Flowise",
+  "stars": 55614,
+  "license": "核心 Apache-2.0，企业目录等另有许可",
+  "client": "自托管服务用浏览器打开 Agentflow V2。画布配置节点，通过聊天测试窗口触发审批。",
+  "inference": "本地节点可用 ChatOllama 指向推理端，远程节点可用 ChatOpenAI。核对的是服务端能否访问模型地址。",
+  "handoff": "LLM 的 JSON Structured Output 定义候选字段，Agent 可调用工具，Execute Flow 将输入交给单独的子流程。Human Input 的 Proceed 与 Reject 各走一条线。",
+  "storage": "原文自行留档，工作流变量传递候选。数据库 Execution 按流程及会话记录 executionData 和 state。Direct Reply 的内容需要另存文件。",
+  "recovery": "人工答复后可接续运行，持久状态受 Start 配置及会话影响。不能以存在上次运行状态推断某次模型超时可原地继续。",
+  "model": "可逐个节点指定模型，用显式条件决定路径。调用独立子流程需要配置 Execute Flow，串联两个 LLM 不会自行委派。",
+  "borrow": "把“逐字核对归属”封成子流程，所有专题共用。退回分支附上当前行号和修订意见。",
+  "nodes": [
+   "Start 传入",
+   "LLM 结构化提取",
+   "子流程核对",
+   "Proceed 或 Reject"
+  ],
+  "cmd": "用 Flowise 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。在 Agentflow V2 给 Start 输入样本，LLM 的 JSON Structured Output 配七字段。Execute Flow 调用核对流程，Human Input 的 Proceed 接正式 Direct Reply，Reject 仅回显退回理由。分别试两次，只把批准结果存为 JSON。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "LLM · JSON Structured Output",
+    "url": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/packages/components/nodes/agentflow/LLM/LLM.ts"
+   },
+   {
+    "label": "Execute Flow · 调用子流程",
+    "url": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/packages/components/nodes/agentflow/ExecuteFlow/ExecuteFlow.ts"
+   },
+   {
+    "label": "Human Input · 两条审核分支",
+    "url": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/packages/components/nodes/agentflow/HumanInput/HumanInput.ts"
+   },
+   {
+    "label": "buildAgentflow · 恢复和状态处理",
+    "url": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/packages/server/src/utils/buildAgentflow.ts"
+   },
+   {
+    "label": "Execution · 数据库记录",
+    "url": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/packages/server/src/database/entities/Execution.ts"
+   },
+   {
+    "label": "ChatOllama · 本地端",
+    "url": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/packages/components/nodes/chatmodels/ChatOllama/ChatOllama.ts"
+   },
+   {
+    "label": "核心与企业许可",
+    "url": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/LICENSE.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/FlowiseAI/Flowise/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/images/flowise_agentflow.gif",
+  "screenSource": "README 动图，Agentflow 画布中打开 Agent 的模型选择器。出处快照 9291856d，图中运行版本未标明。",
+  "screenPage": "https://github.com/FlowiseAI/Flowise/blob/9291856d1ea4a4ceea9f8fef8ce14f4f6c81e8eb/images/flowise_agentflow.gif",
+  "scores": [
+   33,
+   30,
+   16,
+   8
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    8
+   ],
+   [
+    10,
+    10,
+    10
+   ],
+   [
+    8,
+    8
+   ],
+   [
+    3,
+    5
+   ]
+  ],
+  "committed": "2026-08-13T12:38:19Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "agno-agi/agno",
+  "sha": "e699dd45f12f5f54b4570b9571e353c45611db53",
+  "name": "Agno",
+  "stars": 43483,
+  "license": "Apache-2.0",
+  "client": "本机 Python 可直接启动 Workflow，也可自托管 AgentOS。官方托管的管理界面与本机进程是两个入口。",
+  "inference": "在 Agent(model=...) 里分别配置本地 Ollama 和远端模型。必须确认向量化服务的位置，使用本地聊天模型不能保证嵌入也在本机完成。",
+  "handoff": "Workflow 的 Step 传递结构化输入输出。执行工具前可以先确认权限，执行后再单独审查结果，可带反馈退回当前步骤。",
+  "storage": "示例分别用 PostgreSQL 或 SqliteDb 保存运行数据。原始材料和批准后的文件由应用管理，AgentOS 可另配运行追踪。",
+  "recovery": "失败可设 on_error=OnError.pause，由用户决定重试或跳过，再用 workflow.continue_run 继续。跳过必审步骤会留下缺口，应用应禁止出稿。",
+  "model": "可为每步单独选模型，Team 委派和 Workflow 条件路由另行设置。步骤失败后重试不会自动换模型。",
+  "borrow": "读取外部材料和发布判断各有一次权限确认。审核者可以退回一条记录，保留已通过的其他条目。",
+  "nodes": [
+   "确认工具权限",
+   "提取带行号候选",
+   "审阅或退回",
+   "继续并保存"
+  ],
+  "cmd": "用 Agno 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。为 Workflow 的抽取 Step 配置 HumanReview(requires_output_review=True, on_reject=OnReject.retry)，写出工具加 requires_confirmation。退回一行并用 workflow.continue_run 继续，检查修改仅作用于该行，获批后才落盘。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Dual HITL · 输出审查与工具确认",
+    "url": "https://github.com/agno-agi/agno/blob/e699dd45f12f5f54b4570b9571e353c45611db53/cookbook/04_workflows/08_human_in_the_loop/dual_level_hitl/05_output_review_and_tool_confirmation.py"
+   },
+   {
+    "label": "Error HITL · 挂起、重试与跳过",
+    "url": "https://github.com/agno-agi/agno/blob/e699dd45f12f5f54b4570b9571e353c45611db53/cookbook/04_workflows/08_human_in_the_loop/error/01_error_retry_skip.py"
+   },
+   {
+    "label": "Ollama · 本地运行",
+    "url": "https://github.com/agno-agi/agno/blob/e699dd45f12f5f54b4570b9571e353c45611db53/cookbook/90_models/ollama/chat/basic.py"
+   },
+   {
+    "label": "AgentOS Studio · 部署入口",
+    "url": "https://github.com/agno-agi/agno/blob/e699dd45f12f5f54b4570b9571e353c45611db53/cookbook/05_agent_os/22_studio/README.md"
+   },
+   {
+    "label": "Agno · 服务、团队与追踪",
+    "url": "https://github.com/agno-agi/agno/blob/e699dd45f12f5f54b4570b9571e353c45611db53/README.md"
+   },
+   {
+    "label": "Knowledge · 引用格式",
+    "url": "https://github.com/agno-agi/agno/blob/e699dd45f12f5f54b4570b9571e353c45611db53/cookbook/02_agents/07_knowledge/references_format.py"
+   },
+   {
+    "label": "Structured output · 结构化结果",
+    "url": "https://github.com/agno-agi/agno/blob/e699dd45f12f5f54b4570b9571e353c45611db53/cookbook/00_quickstart/agent_with_structured_output.py"
+   },
+   {
+    "label": "AgentOS Approvals · 审批界面来源",
+    "url": "https://github.com/agno-agi/docs/blob/1c1bd661701a2891ec352e8855a2b83b64e5a24b/agent-os/approvals/overview.mdx"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/agno-agi/docs/1c1bd661701a2891ec352e8855a2b83b64e5a24b/images/approvals-page.png",
+  "screenSource": "官方文档库 1c1bd661 的配图，进入 AgentOS Control Plane 的 Approvals 查看待批工具与记录。代码快照 e699dd45，图中运行版本未标明。",
+  "screenPage": "https://github.com/agno-agi/docs/blob/1c1bd661701a2891ec352e8855a2b83b64e5a24b/agent-os/approvals/overview.mdx",
+  "scores": [
+   33,
+   28,
+   16,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    8
+   ],
+   [
+    10,
+    10,
+    8
+   ],
+   [
+    8,
+    8
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-11T14:56:10Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "google/adk-python",
+  "sha": "ca937f769cd52d42bbdb5ee87c51d3014f79171b",
+  "name": "Google ADK",
+  "stars": 22641,
+  "license": "Apache-2.0",
+  "client": "本机可从 adk web 打开开发界面，用 Runner 执行 Python 代理。界面上的 Events 可用于核对工具调用和响应。",
+  "inference": "可连接远程 Gemini。官方本地示例使用 LiteLlm(model=\"ollama_chat/mistral-small3.1\")，需另装适配器并启动 Ollama。",
+  "handoff": "根代理借助 sub_agents 分派工作。长任务通过工具调用 ID 挂起，用户回复需按原请求生成 FunctionResponse，不能用一条普通聊天消息替代。",
+  "storage": "DatabaseSessionService 保存会话事件，FileArtifactService 可将原件和批准稿按版本存到指定目录，两者须分别配置。",
+  "recovery": "Runner 依据 invocation_id 匹配会话事件、重建等待中的节点，再把响应交给该节点。缺少持久会话时不应假设重启后仍可接续。",
+  "model": "根代理根据职责委派，模型可按代理分别设定。自动挑选子代理不代表自动比较本地和远端模型的成本。",
+  "borrow": "每次修订生成新的 Artifact 版本，把审批请求号和对应版本绑定，避免批准旧稿后误发新稿。",
+  "nodes": [
+   "根代理分派",
+   "子代理核对",
+   "等待工具响应",
+   "保存新版本"
+  ],
+  "cmd": "用 Google ADK 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。用 sub_agents 分配抽取与复核，配置 DatabaseSessionService 和 FileArtifactService。写入前以需确认的 FunctionTool 挂起，重建 Runner 并传匹配的 FunctionResponse，确认原件未被改写且获批稿仅生成一个版本。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Hello World MA · 根代理分派",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/contributing/samples/multi_agent/hello_world_ma/agent.py"
+   },
+   {
+    "label": "Human in loop · 工具确认",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/contributing/samples/hitl/human_in_loop/agent.py"
+   },
+   {
+    "label": "Checkpoint and Resume Lifecycle · 恢复过程",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/.agents/skills/adk-architecture/references/architecture-checkpoint-resume.md"
+   },
+   {
+    "label": "LiteLlm · Ollama 示例",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/contributing/samples/models/hello_world_ollama/agent.py"
+   },
+   {
+    "label": "FileArtifactService · 文件与版本",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/src/google/adk/artifacts/file_artifact_service.py"
+   },
+   {
+    "label": "DatabaseSessionService · 事件持久化",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/src/google/adk/sessions/database_session_service.py"
+   },
+   {
+    "label": "Input and output schemas · 结构化字段",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/contributing/samples/core/input_output_schema/agent.py"
+   },
+   {
+    "label": "ADK · 启动开发界面",
+    "url": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/README.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/google/adk-python/ca937f769cd52d42bbdb5ee87c51d3014f79171b/assets/adk-web-dev-ui-function-call.png",
+  "screenSource": "仓库中的 ADK Web 界面，运行 adk web 后打开工具调用详情。代码快照 ca937f76，图中运行版本未标明。",
+  "screenPage": "https://github.com/google/adk-python/blob/ca937f769cd52d42bbdb5ee87c51d3014f79171b/assets/adk-web-dev-ui-function-call.png",
+  "scores": [
+   33,
+   28,
+   16,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    8,
+    10
+   ],
+   [
+    8,
+    10,
+    10
+   ],
+   [
+    8,
+    8
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-13T00:27:54Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "pydantic/pydantic-ai",
+  "sha": "a710693104df41d7b9ba1459b243667735b9641b",
+  "name": "Pydantic AI",
+  "stars": 21672,
+  "license": "MIT",
+  "client": "在本机 Python 的 Agent.run 中指定 output_type。校验失败由脚本收集，Logfire 可选用于查看调用。",
+  "inference": "OllamaProvider 可连本机服务，另一 Agent 可指定远程供应商。模型是否能提供文档级引用要按供应商逐个核实。",
+  "handoff": "主 Agent 把校对 Agent 当作工具调用，校对意见返回主 Agent。DeferredToolRequests 将待批操作交给调用端，需按工具调用 ID 回传结果。",
+  "storage": "来源与行号可写入 Pydantic 模型。TextPart.citations 记录供应商提供的引用。对话历史和成品需调用端持久化，外部追踪要自行配置。",
+  "recovery": "保存历史消息和待批请求后，用 DeferredToolResults 继续。审批间断与任意位置崩溃不同，后者要配置持久执行后端。",
+  "model": "按代理指定模型，脚本可按验证错误选择另一端复核。委派工具本身不会挑选更适合的模型。",
+  "borrow": "用字段约束拒绝无原文依据的日期和单位。即便 JSON 格式正确，仍须逐行核对发言人和语气。",
+  "nodes": [
+   "建立字段约束",
+   "检查原文引用",
+   "申请保存权限",
+   "核准后写入"
+  ],
+  "cmd": "用 Pydantic AI 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。以 BaseModel 定义七字段卡片并逐行比对原文。用 Agent 和 DeferredToolRequests 暂停写出工具，先拒绝一次再以新的申请批准，按调用 ID 回传 DeferredToolResults，确认拒绝时未落盘、批准时只写一次。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Output · 类型和校验器",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/output.md"
+   },
+   {
+    "label": "Citations · 文档引用与供应商限制",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/citations.md"
+   },
+   {
+    "label": "Deferred tools · 待审工具调用",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/deferred-tools.md"
+   },
+   {
+    "label": "Multi-agent applications · 代理委派",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/multi-agent-applications.md"
+   },
+   {
+    "label": "Ollama · 本机接口",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/models/ollama.md"
+   },
+   {
+    "label": "Step persistence · 写入时点",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/harness/step-persistence.md"
+   },
+   {
+    "label": "Durable execution · 后端选择",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/durable_execution/overview.md"
+   },
+   {
+    "label": "Logfire · 追踪接入",
+    "url": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/logfire.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/pydantic/pydantic-ai/a710693104df41d7b9ba1459b243667735b9641b/docs/img/logfire-evals-case-trace.png",
+  "screenSource": "官方文档配图，Logfire 的 Evals 中打开单个 Case Trace。代码快照 a7106931，图中运行版本未标明。",
+  "screenPage": "https://github.com/pydantic/pydantic-ai/blob/a710693104df41d7b9ba1459b243667735b9641b/docs/img/logfire-evals-case-trace.png",
+  "scores": [
+   34,
+   28,
+   15,
+   10
+  ],
+  "scoreParts": [
+   [
+    8,
+    10,
+    8,
+    8
+   ],
+   [
+    10,
+    10,
+    8
+   ],
+   [
+    10,
+    5
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-13T03:51:22Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "run-llama/llama-agents",
+  "sha": "996c99429fed0e52b4e947c6f619eb30c1d6431f",
+  "name": "LlamaIndex Workflows",
+  "stars": 474,
+  "license": "MIT",
+  "client": "在本机 Python 的 Workflow 子类里定义 @step。可通过终端监听事件，部署成服务后另有工作流 UI。上游现为 run-llama/llama-agents。",
+  "inference": "每个 step 可以调用不同服务。将本地抽取与远端校对写成两个独立客户端，纯 Workflows 包不附带推理引擎。",
+  "handoff": "事件类型决定由哪个 step 接手。将行号和候选装进事件，发出 InputRequiredEvent 后等待 HumanResponseEvent。跨进程传递还需服务与存储。",
+  "storage": "原件留在应用目录。运行状态可从 handler.ctx.to_dict() 序列化，应用负责落盘。输出取自 StopEvent，追踪可接独立观察工具。",
+  "recovery": "通过 Context.from_dict 与 run(ctx=...) 重建运行。上次保存后正在执行的工作可能再次投递，写入前以来源和行号查重。",
+  "model": "手动指定步骤使用的客户端，用不同事件分支做按任务分派。事件调度不等同于自动选模，独立代理需在步骤内显式调用。",
+  "borrow": "把每次退回做成带行号和原因的事件，只把问题行送回对应步骤，保留其他卡片和审核记录。",
+  "nodes": [
+   "逐行建事件",
+   "合并候选",
+   "发起人审",
+   "回传审核事件"
+  ],
+  "cmd": "用 LlamaIndex Workflows 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。用 @step 生成带行号的候选，发出 InputRequiredEvent 后保存 handler.ctx.to_dict() 并结束旧运行。重启时以 Context.from_dict 和 run(ctx=...) 恢复，发送 HumanResponseEvent，只在批准后由 StopEvent 结果写文件并检查无重卡。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Durable workflows · 快照与重复投递",
+    "url": "https://github.com/run-llama/llama-agents/blob/996c99429fed0e52b4e947c6f619eb30c1d6431f/docs/src/content/docs/llamaagents/workflows/durable_workflows.md"
+   },
+   {
+    "label": "Human in the loop · 人工事件",
+    "url": "https://github.com/run-llama/llama-agents/blob/996c99429fed0e52b4e947c6f619eb30c1d6431f/docs/src/content/docs/llamaagents/workflows/human_in_the_loop.md"
+   },
+   {
+    "label": "Managing state · 分步共享数据",
+    "url": "https://github.com/run-llama/llama-agents/blob/996c99429fed0e52b4e947c6f619eb30c1d6431f/docs/src/content/docs/llamaagents/workflows/managing_state.md"
+   },
+   {
+    "label": "Observability · 追踪",
+    "url": "https://github.com/run-llama/llama-agents/blob/996c99429fed0e52b4e947c6f619eb30c1d6431f/docs/src/content/docs/llamaagents/workflows/observability.md"
+   },
+   {
+    "label": "Deployment · 服务和界面",
+    "url": "https://github.com/run-llama/llama-agents/blob/996c99429fed0e52b4e947c6f619eb30c1d6431f/docs/src/content/docs/llamaagents/workflows/deployment.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/run-llama/llama-agents/996c99429fed0e52b4e947c6f619eb30c1d6431f/docs/src/content/docs/llamaagents/workflows/assets/ui_sample.png",
+  "screenSource": "官方 Workflows 文档配图，部署后进入工作流 UI 查看运行。代码快照 996c9942，图中运行版本未标明。",
+  "screenPage": "https://github.com/run-llama/llama-agents/blob/996c99429fed0e52b4e947c6f619eb30c1d6431f/docs/src/content/docs/llamaagents/workflows/assets/ui_sample.png",
+  "scores": [
+   33,
+   26,
+   18,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    8
+   ],
+   [
+    8,
+    8,
+    10
+   ],
+   [
+    10,
+    8
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-02T23:01:44Z",
+  "status": "实测通过"
+ },
+ {
+  "repo": "langgenius/dify",
+  "sha": "1e17da8bd1b4d160431a9d9cee933c7acf0b91d5",
+  "name": "Dify",
+  "stars": 162954,
+  "license": "Dify Open Source License（含附加条件）",
+  "client": "本机 Docker 自托管 Dify，在 Studio 创建 Workflow。使用测试运行面板调试，人工审批可通过控制台表单处理。",
+  "inference": "在 Model Provider 接入 Ollama 插件，端点指向本地推理服务。复核节点可单独选远程供应商，只有明示传入的字段才应外发。",
+  "handoff": "用变量把 LLM 生成的候选传给审查节点。Human Input 根据自定义按钮走不同分支。两个 LLM 串接是固定分工，调用工具需要另外设置 Agent。",
+  "storage": "原样本自行留档。WorkflowRun 和节点执行表记录输入、输出及执行元数据，WorkflowPause 关联暂停状态。Output 返回的 JSON 需要客户端另存。",
+  "recovery": "提交表单后服务按 workflow_run_id 检查状态并安排恢复。审批过期、重复提交和模型请求超时分开处理，恢复前先看运行记录。",
+  "model": "每个 LLM 节点手选模型。若要自动按内容分流，可另加 Question Classifier 或 If-Else 明确规则。",
+  "borrow": "把发言人和原行号放进审批表单。退回时只收集需要修改的字段，保留原始判断供比对。",
+  "nodes": [
+   "Start 输入原文",
+   "LLM 生成候选",
+   "Human Input 核对",
+   "Output 返回结果"
+  ],
+  "cmd": "用 Dify 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。在 Studio 的 Workflow 给 Start 设置样本文本变量，LLM 开启结构化输出并定义七字段。Human Input 加“通过”“退回”动作，仅通过连接正式 Output。分别试两次，核对同一运行恢复后不再调用提取节点，把通过的结果另存 JSON。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Human Input · 表单与按钮分支",
+    "url": "https://docs.dify.ai/en/use-dify/nodes/human-input"
+   },
+   {
+    "label": "Human Input · 控制台审批入口",
+    "url": "https://github.com/langgenius/dify/blob/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/web/features/human-input/README.md"
+   },
+   {
+    "label": "HumanInputService · 状态检查与恢复",
+    "url": "https://github.com/langgenius/dify/blob/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/api/services/human_input_service.py"
+   },
+   {
+    "label": "WorkflowRun · 运行与节点记录",
+    "url": "https://github.com/langgenius/dify/blob/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/api/models/workflow.py"
+   },
+   {
+    "label": "LLM 工作流节点 · 结构化输出测试",
+    "url": "https://github.com/langgenius/dify/blob/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/api/tests/e2e_tests/contracts/core/workflow/nodes/llm/test_node.py"
+   },
+   {
+    "label": "人审恢复 · 端到端测试源码",
+    "url": "https://github.com/langgenius/dify/blob/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/api/tests/e2e_tests/containers/core/workflow/test_human_input_resume_node_execution.py"
+   },
+   {
+    "label": "Dify 仓库许可",
+    "url": "https://github.com/langgenius/dify/blob/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/LICENSE"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/langgenius/dify/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/web/public/screenshots/light/Workflow.png",
+  "screenSource": "仓库亮色界面图，进入 Workflow 画布，右侧查看 Test Run。出处快照 1e17da8b，图中运行版本未标明。",
+  "screenPage": "https://github.com/langgenius/dify/blob/1e17da8bd1b4d160431a9d9cee933c7acf0b91d5/web/public/screenshots/light/Workflow.png",
+  "scores": [
+   33,
+   26,
+   20,
+   7
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    10,
+    8
+   ],
+   [
+    8,
+    10,
+    8
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "committed": "2026-12-13T04:35:53Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "microsoft/agent-framework",
+  "sha": "b9385bb774ec1d3a19d736606c38618cc4c75f21",
+  "name": "Microsoft Agent Framework",
+  "stars": 318,
+  "license": "MIT",
+  "client": "在本机 Python 运行 workflow，DevUI 提供浏览器调试入口。下列交接案例使用 Python 版本。",
+  "inference": "官方交接示例通过 FoundryChatClient 使用云端部署，须配置端点和 Azure 身份。本地 Ollama 另有独立包，替换后需重测工具调用。",
+  "handoff": "HandoffBuilder 显式连接分派者与专家。人工答复请求和带 approval_mode 的工具批准分别处理，按请求标识返回。",
+  "storage": "样例把文件检查点写到 tmp/handoff_checkpoints，可用 OpenTelemetry 查看工作流追踪。原件和审批后成品另存，临时目录须换成持久路径。",
+  "recovery": "workflow.run(checkpoint_id=..., stream=True) 恢复待答请求。传入匹配的 responses 后继续，若只恢复图而未恢复对应工具和配置则仍可能失败。",
+  "model": "交接工具决定下一位代理。各代理使用什么模型由客户端配置，示例共用一个云客户端，不能据此确认混合推理。",
+  "borrow": "将“作者是谁”的澄清请求和“允许写出”的授权请求分开。回复前者不自动放行后者。",
+  "nodes": [
+   "分派原文",
+   "交给归属审查",
+   "暂停导出工具",
+   "按请求号恢复"
+  ],
+  "cmd": "用 Microsoft Agent Framework 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。用 HandoffBuilder 连接抽取和归属审查代理，为写出工具设置 approval_mode=\"always_require\"，用 FileCheckpointStorage 存盘。重建 workflow 后按 checkpoint_id 和 responses 恢复，验证未批准前零写入、批准后只写一次。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Handoff with tool approval · 交接与恢复",
+    "url": "https://github.com/microsoft/agent-framework/blob/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/samples/03-workflows/orchestrations/handoff_with_tool_approval_checkpoint_resume.py"
+   },
+   {
+    "label": "Checkpoint with human in the loop · 人审",
+    "url": "https://github.com/microsoft/agent-framework/blob/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/samples/03-workflows/checkpoint/checkpoint_with_human_in_the_loop.py"
+   },
+   {
+    "label": "Ollama · Python 提供程序",
+    "url": "https://github.com/microsoft/agent-framework/blob/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/packages/ollama/README.md"
+   },
+   {
+    "label": "DevUI · 调试界面",
+    "url": "https://github.com/microsoft/agent-framework/blob/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/packages/devui/README.md"
+   },
+   {
+    "label": "Workflow observability · 追踪",
+    "url": "https://github.com/microsoft/agent-framework/blob/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/samples/02-agents/observability/workflow_observability.py"
+   },
+   {
+    "label": "Structured output · 结构化结果",
+    "url": "https://github.com/microsoft/agent-framework/blob/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/samples/02-agents/providers/openai/client_with_structured_output.py"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/microsoft/agent-framework/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/packages/devui/docs/devuiscreen.png",
+  "screenSource": "上游 Python 包文档配图，启动 DevUI 后进入浏览器调试界面。代码快照 b9385bb7，图中运行版本未标明。",
+  "screenPage": "https://github.com/microsoft/agent-framework/blob/b9385bb774ec1d3a19d736606c38618cc4c75f21/python/packages/devui/docs/devuiscreen.png",
+  "scores": [
+   28,
+   28,
+   20,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    8,
+    5
+   ],
+   [
+    8,
+    10,
+    10
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-12T08:48:06Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "openai/openai-agents-python",
+  "sha": "f997fdc44f9a99b6c41d5b75ea59620100144c58",
+  "name": "OpenAI Agents SDK",
+  "stars": 31190,
+  "license": "MIT",
+  "client": "本机 Python 通过 Runner.run 启动。Traces 是单独的追踪界面，使用本机脚本时也要核对追踪数据发往何处。",
+  "inference": "远端可使用 OpenAI API。本机推理需另起兼容服务，再将 AsyncOpenAI 的 base_url 传给 OpenAIChatCompletionsModel，工具兼容性须实测。",
+  "handoff": "handoff 把控制权交给接收代理，input_filter 可裁剪交接历史。需要原代理收回结果时可改用 as_tool。两者的上下文范围不同。",
+  "storage": "SQLiteSession 管会话，等待审批的执行状态另存 RunState。原文和成品由应用写入。追踪默认启用。私有材料可先设 RunConfig(tracing_disabled=True)。",
+  "recovery": "调用 result.to_state() 后序列化，重启时以 RunState.from_json 还原。按等待项 approve 或 reject，再交给 Runner.run。仅保存聊天历史不足以恢复待批工具。",
+  "model": "官方 model_router.py 在运行前调用决策接口选择模型。该逻辑需显式接入，和执行中 handoff 给另一代理是两套机制。",
+  "borrow": "远端仅接收争议行、候选和对应的来源编号。为每个待批动作保留独立 ID，批准某一项时不批量放行其他任务。",
+  "nodes": [
+   "本地准备候选",
+   "过滤交接历史",
+   "等待写入批准",
+   "恢复运行状态"
+  ],
+  "cmd": "用 OpenAI Agents SDK 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。用 handoff 将候选交给审校代理，给写出工具开启 needs_approval。遇到审批时存 result.to_state().to_json()，重启后 RunState.from_json 还原，批准后用 Runner.run 继续，确认接收方只见指定行且写出一次。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Handoffs · 接管与过滤",
+    "url": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/handoffs.md"
+   },
+   {
+    "label": "Human in the loop · 审批与 RunState",
+    "url": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/human_in_the_loop.md"
+   },
+   {
+    "label": "Models · 自定义兼容端点",
+    "url": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/models/index.md"
+   },
+   {
+    "label": "model_router.py · 运行前选模",
+    "url": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/examples/decisions/model_router.py"
+   },
+   {
+    "label": "Tracing · 导出与关闭选项",
+    "url": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/tracing.md"
+   },
+   {
+    "label": "Sessions · 会话历史",
+    "url": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/sessions/index.md"
+   },
+   {
+    "label": "Agents · 输出类型与工具委派",
+    "url": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/agents.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/openai/openai-agents-python/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/assets/images/mcp-tracing.jpg",
+  "screenSource": "官方文档配图，Traces 中的 MCP 工具调用记录。代码快照 f997fdc4，图中运行版本未标明。",
+  "screenPage": "https://github.com/openai/openai-agents-python/blob/f997fdc44f9a99b6c41d5b75ea59620100144c58/docs/assets/images/mcp-tracing.jpg",
+  "scores": [
+   28,
+   28,
+   18,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    10,
+    8,
+    5
+   ],
+   [
+    8,
+    10,
+    10
+   ],
+   [
+    10,
+    8
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-13T02:08:51Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "CherryHQ/cherry-studio",
+  "sha": "17311fd30c165acdfb4aac585046849e0f77e1e8",
+  "name": "Cherry Studio",
+  "stars": 54383,
+  "license": "AGPL-3.0",
+  "client": "macOS 等桌面端左栏进入“工作”，在顶部选智能体、模型和本机工作目录，右栏查看文件和子任务。",
+  "inference": "聊天可在模型服务接本地 Ollama。工作模式须另行确认可选模型和工具支持，兼容远程服务由对应运行模式调用。",
+  "handoff": "主智能体在有工具权限时可派子任务。审校人可检查草稿并逐次确认文件修改。对话助手的角色预设不自动成为工作智能体。",
+  "storage": "input.json、草稿和成品保存在选定工作目录。任务界面可查消息、文件和工具活动，外部模型仍会收到发送给它的内容。",
+  "recovery": "支持 Fork 的 Claude Code 或 Pi Durable 可从带原生检查点的成功消息分叉。失败中的调用不会跟着继续，工作目录里的文件也需要单独保护。",
+  "model": "增强模式可分主模型、Plan 和 Small。Pi 只配主模型，不能假定同样分工。运行模式创建后不能直接切换。",
+  "borrow": "先让提取员写草稿，再给校对员只读任务。批准后才允许创建正式文件，保留原件不动。",
+  "nodes": [
+   "指定工作目录",
+   "主任务写草稿",
+   "子任务查错",
+   "确认文件写入"
+  ],
+  "cmd": "用 Cherry Studio 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。从“工作”选择支持子智能体的运行模式和样本所属目录，权限设“逐次确认”。先生成 draft.json，派只读子任务逐行核对，退回一次并确认原件没变，审批通过才写正式 JSON。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "工作 / 智能体 · 桌面入口",
+    "url": "https://github.com/CherryHQ/cherry-studio/blob/17311fd30c165acdfb4aac585046849e0f77e1e8/docs/website/content/advanced-basic/agent.md"
+   },
+   {
+    "label": "创建智能体与模型分工",
+    "url": "https://github.com/CherryHQ/cherry-studio/blob/17311fd30c165acdfb4aac585046849e0f77e1e8/docs/website/content/advanced-basic/agent-workspace/create-agent.md"
+   },
+   {
+    "label": "权限、记忆与后台任务",
+    "url": "https://github.com/CherryHQ/cherry-studio/blob/17311fd30c165acdfb4aac585046849e0f77e1e8/docs/website/content/advanced-basic/agent-workspace/permissions-memory-background.md"
+   },
+   {
+    "label": "Agent Session Fork · 支持范围",
+    "url": "https://github.com/CherryHQ/cherry-studio/blob/17311fd30c165acdfb4aac585046849e0f77e1e8/docs/dev/references/ai/agent-session-fork.md"
+   },
+   {
+    "label": "Ollama · 聊天接入指南",
+    "url": "https://github.com/CherryHQ/cherry-studio/blob/17311fd30c165acdfb4aac585046849e0f77e1e8/docs/website/content/pre-basic/providers/ollama.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/CherryHQ/cherry-studio/17311fd30c165acdfb4aac585046849e0f77e1e8/.github/images/readme/agent-light-en.webp",
+  "screenSource": "README 工作区截图，左侧任务列表，右侧为任务结果与附件。出处快照 17311fd3，图中运行版本未标明。",
+  "screenPage": "https://github.com/CherryHQ/cherry-studio/blob/17311fd30c165acdfb4aac585046849e0f77e1e8/.github/images/readme/agent-light-en.webp",
+  "scores": [
+   28,
+   28,
+   16,
+   8
+  ],
+  "scoreParts": [
+   [
+    5,
+    5,
+    8,
+    10
+   ],
+   [
+    8,
+    10,
+    10
+   ],
+   [
+    8,
+    8
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "committed": "2026-12-13T00:15:29Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "bytedance/deer-flow",
+  "sha": "dd044ca27b1f2b2642ff761e95291085b9755acd",
+  "name": "DeerFlow",
+  "stars": 86405,
+  "license": "MIT",
+  "client": "在本机运行 Gateway 和前端，浏览器进入 Workspace。任务可用受限的本地工作目录或独立沙箱。",
+  "inference": "自托管用 config.yaml 的模型清单指定 ChatOpenAI 等远程端。接本地 ChatOllama 需安装 ollama 额外依赖，使用不带 /v1 的服务地址。",
+  "handoff": "主代理用 task 派出独立核对任务，明确传递行号与候选，子代理返回核对结论。需单独设计人工批准后再生成成品的步骤。",
+  "storage": "上传件位于线程沙箱的 uploads，交付文件写入 outputs。Gateway 可按请求标识追踪。启用后主任务和直接子任务的检查点进入配置的 SQLite 库。",
+  "recovery": "subagent_runtime.checkpoint_enabled 默认关闭。开启后记录普通 task 历史，嵌套委派和 batch_task 不在此范围，历史记录不会自动恢复子任务。",
+  "model": "配置代理用的模型，主代理按任务决定何时派工。模型选项与并发派工分开管理。",
+  "borrow": "交接时只传候选行和待核对的问题。给每个核对任务保存请求标识，失败后按遗漏行补跑。",
+  "nodes": [
+   "上传节选",
+   "主任务提取",
+   "task 核对归属",
+   "批准后写成品"
+  ],
+  "cmd": "用 DeerFlow 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。在 Workspace 上传样本，要求主代理在沙箱写 draft.json，用普通 task 派出独立核对，把差异作为文件返回并等待答复。明确同意后再写正式 JSON，核对提交前后草稿仍可下载。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Subagents · 委派及历史边界",
+    "url": "https://github.com/bytedance/deer-flow/blob/dd044ca27b1f2b2642ff761e95291085b9755acd/docs/guide/subagents.md"
+   },
+   {
+    "label": "config.example.yaml · 本地及远程模型",
+    "url": "https://github.com/bytedance/deer-flow/blob/dd044ca27b1f2b2642ff761e95291085b9755acd/config.example.yaml"
+   },
+   {
+    "label": "Workspace · 任务和归档",
+    "url": "https://github.com/bytedance/deer-flow/blob/dd044ca27b1f2b2642ff761e95291085b9755acd/docs/guide/workspace.md"
+   },
+   {
+    "label": "Observability · 请求追踪",
+    "url": "https://github.com/bytedance/deer-flow/blob/dd044ca27b1f2b2642ff761e95291085b9755acd/docs/guide/observability.md"
+   },
+   {
+    "label": "Sandbox · 工作空间与上传件",
+    "url": "https://github.com/bytedance/deer-flow/blob/dd044ca27b1f2b2642ff761e95291085b9755acd/docs/guide/sandbox.md"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/bytedance/deer-flow/dd044ca27b1f2b2642ff761e95291085b9755acd/docs/guide/assets/sharing/share-preview.png",
+  "screenSource": "官方分享指南中的只读预览，查看 Artifacts 下载项及工具摘要。出处快照 dd044ca2，图中运行版本未标明。",
+  "screenPage": "https://github.com/bytedance/deer-flow/blob/dd044ca27b1f2b2642ff761e95291085b9755acd/docs/guide/assets/sharing/share-preview.png",
+  "scores": [
+   25,
+   28,
+   15,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    5,
+    5,
+    10
+   ],
+   [
+    8,
+    10,
+    10
+   ],
+   [
+    10,
+    5
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-13T09:41:14Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "lobehub/lobehub",
+  "sha": "daba04a89ce9c97d3b1355961de48ec1636a30cc",
+  "name": "LobeHub",
+  "stars": 86632,
+  "license": "LobeHub Community License",
+  "client": "用浏览器连接自托管 LobeHub，在群组添加提取与核对两位助理。原始资料和编辑文档分别管理。",
+  "inference": "在模型服务设置本地 Ollama 地址，再为另一位助理选择已授权的云端模型。自托管服务器需能访问该本地服务。",
+  "handoff": "顺序模式使后一位助理接续前文。若先做独立判断，可改用并行模式再由主持人汇总。共享群聊可能让远程成员看到原文。",
+  "storage": "Resource Library 管上传资源，Documents 保存话题或助理相关的文稿。数据库另有文件和消息记录，需另存最终 JSON 并核对原行。",
+  "recovery": "能从消息分支复查并保留旧对话。分支仅表示另起讨论，未证明能恢复中断的工具操作或自动消除重复文件。",
+  "model": "群组的顺序、并行、迭代和辩论是角色协作方式。各助理的模型单独配置，不能据此宣称存在自动选模策略。",
+  "borrow": "先让两位助理独立判断发言人，再只讨论分歧行，减少直接沿用第一份回答的机会。",
+  "nodes": [
+   "导入节选",
+   "两位助理并行读",
+   "主持人比对",
+   "人工定稿"
+  ],
+  "cmd": "用 LobeHub 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。在群组创建提取和复核助理，选并行模式，贴入样本让双方独立返回七字段。由主持人列出冲突，保留旧消息分支，人工核准后把最终数组另存 JSON，确认分歧可回看。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "群组 · 多助理协作模式",
+    "url": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/docs/usage/agent/agent-team.zh-CN.mdx"
+   },
+   {
+    "label": "Ollama · 本地配置",
+    "url": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/docs/usage/providers/ollama.zh-CN.mdx"
+   },
+   {
+    "label": "Documents · 文稿及资源库",
+    "url": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/docs/usage/agent/agent-documents.mdx"
+   },
+   {
+    "label": "Message Actions · 消息操作",
+    "url": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/docs/usage/agent/message-actions.mdx"
+   },
+   {
+    "label": "文件记录结构",
+    "url": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/packages/database/src/schemas/file.ts"
+   },
+   {
+    "label": "消息记录结构",
+    "url": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/packages/database/src/schemas/message.ts"
+   },
+   {
+    "label": "社区许可",
+    "url": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/LICENSE"
+   }
+  ],
+  "screen": "https://raw.githubusercontent.com/lobehub/lobehub/daba04a89ce9c97d3b1355961de48ec1636a30cc/public/screenshots/shot-1.desktop.png",
+  "screenSource": "仓库保留的 LobeChat 旧版界面图，左侧选择助理，右侧是会话。新版群组入口见中文文档。出处快照 daba04a8，图中运行版本未标明。",
+  "screenPage": "https://github.com/lobehub/lobehub/blob/daba04a89ce9c97d3b1355961de48ec1636a30cc/public/screenshots/shot-1.desktop.png",
+  "scores": [
+   23,
+   30,
+   13,
+   7
+  ],
+  "scoreParts": [
+   [
+    5,
+    5,
+    5,
+    8
+   ],
+   [
+    10,
+    10,
+    10
+   ],
+   [
+    8,
+    5
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "committed": "2026-12-13T09:25:55Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "huggingface/smolagents",
+  "sha": "cc4678498680a31d22755137c40b4d62e78c2ff1",
+  "name": "smolagents",
+  "stars": 30798,
+  "license": "Apache-2.0",
+  "client": "本机 Python 启动 ToolCallingAgent，另有 GradioUI 示例。查看单次调用可使用 agent.replay()。",
+  "inference": "TransformersModel 在本机加载权重，InferenceClientModel 调用远程推理。两者需分别准备算力或凭据。",
+  "handoff": "管理者用 managed_agents 调用子代理并收回结果。仅向子代理传已筛选的行，限制可调用工具。人审和受控写出需在应用层实现。",
+  "storage": "AgentMemory 在进程内记录行动及错误。step_callbacks 可把每步摘要写入本机，Phoenix 可通过 OpenTelemetry 查看追踪。原件和输出需自行存储。",
+  "recovery": "replay 展示执行历史。进程退出后恢复到指定步骤需要应用存储已完成行与候选，重启时只提交缺失部分。",
+  "model": "管理者可委派子代理。LiteLLMRouterModel 可在多个模型间分发请求，按证据不足或归属有争议来选模型仍需明确规则。",
+  "borrow": "用 final_answer_checks 做格式和原文匹配检查。只允许读原文与返回候选，把写文件留给人工批准后的独立函数。",
+  "nodes": [
+   "限定可用工具",
+   "委派逐行提取",
+   "校验最终回答",
+   "人工批准保存"
+  ],
+  "cmd": "用 smolagents 在独立目录读取 input.json，只把原文件中的任务和材料交给模型。使用 ToolCallingAgent 和 managed_agents 分出校对角色，实现 final_answer_checks 核对行号和原文，step_callbacks 记录完成行。在首条完成后模拟中断，重启只处理缺失行，人工批准后合并写出，确认已完成行未重算。另行验收 card.json，须仅含 L2 的 R17 与 L4 的 A01，七个字段齐全，原话力度不变，两条均待证，无新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Multi-agent systems · 管理者委派",
+    "url": "https://github.com/huggingface/smolagents/blob/cc4678498680a31d22755137c40b4d62e78c2ff1/docs/source/en/examples/multiagents.md"
+   },
+   {
+    "label": "Using different models · 本地与托管",
+    "url": "https://github.com/huggingface/smolagents/blob/cc4678498680a31d22755137c40b4d62e78c2ff1/docs/source/en/examples/using_different_models.md"
+   },
+   {
+    "label": "agents.py · 逐步回调与终稿校验",
+    "url": "https://github.com/huggingface/smolagents/blob/cc4678498680a31d22755137c40b4d62e78c2ff1/src/smolagents/agents.py"
+   },
+   {
+    "label": "Manage memory · 回放限制",
+    "url": "https://github.com/huggingface/smolagents/blob/cc4678498680a31d22755137c40b4d62e78c2ff1/docs/source/en/tutorials/memory.md"
+   },
+   {
+    "label": "Inspect runs · Phoenix 追踪",
+    "url": "https://github.com/huggingface/smolagents/blob/cc4678498680a31d22755137c40b4d62e78c2ff1/docs/source/en/tutorials/inspect_runs.md"
+   },
+   {
+    "label": "GradioUI · 本机入口",
+    "url": "https://github.com/huggingface/smolagents/blob/cc4678498680a31d22755137c40b4d62e78c2ff1/examples/gradio_ui.py"
+   }
+  ],
+  "screen": "https://huggingface.co/datasets/huggingface/documentation-images/resolve/16e65f854706fd604233e771837c5b5a58148a4d/smolagents/inspect_run_phoenix.png",
+  "screenSource": "官方 Inspect runs 教程外链，进入 Phoenix 查看 Trace。图片由 Hugging Face 文档数据集 16e65f85 托管。代码快照 cc467849，图中运行版本未标明。",
+  "screenPage": "https://github.com/huggingface/smolagents/blob/cc4678498680a31d22755137c40b4d62e78c2ff1/docs/source/en/tutorials/inspect_runs.md",
+  "scores": [
+   20,
+   30,
+   13,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    5,
+    5,
+    5
+   ],
+   [
+    10,
+    10,
+    10
+   ],
+   [
+    8,
+    5
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-11T17:08:53Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "open-webui/open-webui",
+  "sha": "f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+  "name": "Open WebUI",
+  "stars": 160940,
+  "license": "Open WebUI License（含品牌条件）",
+  "client": "本地自托管后用浏览器进入聊天。管理员在 Settings 的 Subagents 面板开启委派并限制可用模型及并发。",
+  "inference": "后端通过 Ollama 路由访问本地服务，远程调用走 OpenAI 兼容服务。检查模型实际指向，浏览器运行在本机不代表推理留在本机。",
+  "handoff": "主对话可发起子任务，子任务结果按父消息关系回到会话。若未开启或模型不支持工具，只能手工转交候选。",
+  "storage": "源文件自行留档，上传后服务端另有文件记录。已保存聊天关联消息与任务结果，成品需核准后另存 JSON。",
+  "recovery": "聊天历史可用于找回候选和重新提问。队列与父子消息关联不足以证明进程重启后会从模型中断点继续。",
+  "model": "模型选择器用于手动切换。Subagents 中模型列表限制子代理候选，实际交接须查看工具记录。",
+  "borrow": "分别保留原问题、核对问题和子任务回执。若看不到回执，就把这次标为单模型答复。",
+  "nodes": [
+   "粘贴节选",
+   "主模型提取",
+   "子代理回执",
+   "人工核对导出"
+  ],
+  "cmd": "用 Open WebUI 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。在测试实例的管理设置检查 Subagents 是否启用，选择支持工具的模型，粘贴样本并要求派子任务逐行核对。留存主消息和子任务回执，人工验收后把数组另存 JSON。缺少回执须标记交接受限。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Subagents · 管理后台选项",
+    "url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/src/lib/components/admin/Settings/Subagents.svelte"
+   },
+   {
+    "label": "subagents.py · 父子消息与执行",
+    "url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/subagents.py"
+   },
+   {
+    "label": "Ollama · 服务路由",
+    "url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/routers/ollama.py"
+   },
+   {
+    "label": "OpenAI · 服务路由",
+    "url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/routers/openai.py"
+   },
+   {
+    "label": "Chats · 会话存储",
+    "url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/models/chats.py"
+   },
+   {
+    "label": "Files · 文件元数据",
+    "url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/models/files.py"
+   },
+   {
+    "label": "项目许可及品牌条件",
+    "url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/LICENSE"
+   }
+  ],
+  "screen": "https://cdn.openwebui.com/open-webui-demo.gif",
+  "screenSource": "README 官方演示动图，聊天页选择模型。此图由官方 CDN 提供，链接内容可能更新。出处快照 f8e9e6ce，图中运行版本未标明。",
+  "screenPage": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/README.md",
+  "scores": [
+   20,
+   30,
+   13,
+   7
+  ],
+  "scoreParts": [
+   [
+    5,
+    5,
+    5,
+    5
+   ],
+   [
+    10,
+    10,
+    10
+   ],
+   [
+    8,
+    5
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "committed": "2026-12-07T23:23:09Z",
+  "status": "官方演示可见"
+ },
+ {
+  "repo": "Mintplex-Labs/anything-llm",
+  "sha": "53ac2230e3c7d90cc66c7cb31a61bab70862bda9",
+  "name": "AnythingLLM",
+  "stars": 69168,
+  "license": "MIT",
+  "client": "可用桌面端或自托管 Docker 实例。工作区用于对话，在管理端 Agents 下用 Agent Flows 配置步骤。",
+  "inference": "工作区或代理可连接 Ollama 和远程 OpenAI。此处核对的 LLM Instruction 实现读取代理默认供应商，不能据此承诺逐步自动换模。",
+  "handoff": "执行器按 steps 顺序运行。第一步可将结果存到 resultVariable 供下一步引用。两个指令步骤共用模型的情形只算变量传递。",
+  "storage": "源文件自行留档，默认 SQLite 有工作区和对话记录，流程定义保存在存储目录的 plugins/agent-flows。运行变量需显式导出才能长期保存。",
+  "recovery": "执行器可输出步骤日志并报告失败。未确认有跨进程的步骤恢复，重试前应先保存草稿并检查是否已写出。",
+  "model": "可手选不同供应商。这里的指令使用 defaultProvider，需要独立复核时另开会话或接外部核对流程。",
+  "borrow": "先持久化提取结果，再将候选作为复核步骤的唯一输入。单独标记第二步用的是同一模型还是独立服务。",
+  "nodes": [
+   "Start 放入节选",
+   "指令生成草稿",
+   "变量传给复核",
+   "手工核准存档"
+  ],
+  "cmd": "用 AnythingLLM 在独立测试环境读取 input.json，仅把原始样本及其 task 交给模型。在 Agents 的 Agent Flows 新建流程，用 Start 变量传入样本文本，第一条 LLM Instruction 把结果存为 draft，第二条引用 draft 逐行验收。核对日志中的两步顺序，把批准结果另存 JSON，不把两步记成两个代理。另行验收 card.json，须恰含第 2 行 R17 和第 4 行 A01，七个字段齐全，保留原话力度，两条均待证，未新增单位、日期或成交结果。",
+  "evidence": [
+   {
+    "label": "Agent Flows · 编辑面板",
+    "url": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/frontend/src/pages/Admin/Agents/AgentFlows/FlowPanel.jsx"
+   },
+   {
+    "label": "FlowExecutor · 顺序执行",
+    "url": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/server/utils/agentFlows/executor.js"
+   },
+   {
+    "label": "LLM Instruction · 默认供应商和变量",
+    "url": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/server/utils/agentFlows/executors/llm-instruction.js"
+   },
+   {
+    "label": "Agent Flows · 流程文件存储",
+    "url": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/server/utils/agentFlows/index.js"
+   },
+   {
+    "label": "Prisma · SQLite 结构",
+    "url": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/server/prisma/schema.prisma"
+   },
+   {
+    "label": "Ollama 供应商",
+    "url": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/server/utils/AiProviders/ollama/index.js"
+   },
+   {
+    "label": "OpenAI 供应商",
+    "url": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/server/utils/AiProviders/openAi/index.js"
+   }
+  ],
+  "screen": "https://github.com/Mintplex-Labs/anything-llm/releases/download/v1.11.2/AnythingLLM720p.gif",
+  "screenSource": "README 的 Chatting 演示，在工作区对话页查看回复。动图版本早于本次源码，不能作为当前流程编辑器的证据。出处快照 53ac2230，动图为 v1.11.2 发布附件。",
+  "screenPage": "https://github.com/Mintplex-Labs/anything-llm/blob/53ac2230e3c7d90cc66c7cb31a61bab70862bda9/README.md",
+  "scores": [
+   20,
+   25,
+   10,
+   10
+  ],
+  "scoreParts": [
+   [
+    5,
+    5,
+    5,
+    5
+   ],
+   [
+    10,
+    10,
+    5
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "committed": "2026-12-11T23:49:46Z",
+  "status": "官方演示可见"
+ }
+]
